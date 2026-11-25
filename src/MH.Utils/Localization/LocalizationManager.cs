@@ -13,28 +13,27 @@ public static class LocalizationManager {
   private static readonly HashSet<(Assembly Assembly, string Key)> _reportedMissing = [];
   private static readonly string[] _pluralCategories = ["zero", "one", "two", "few", "many", "other"];
 
-  private static string[] _languages = [];
+  private static string[] _languages = ["en"];
   private static string _defaultLanguage = "en";
   private static CultureInfo _culture = CultureInfo.GetCultureInfo("en");
   private static ILanguageFileProvider? _fileProvider;
 
   public static string DefaultLanguage => _defaultLanguage;
-  public static string CurrentLanguage { get { _ensureInitialized(); return _languages[0]; } }
-  public static CultureInfo CurrentCulture { get { _ensureInitialized(); return _culture; } }
-  public static IReadOnlyList<string> Languages { get { _ensureInitialized(); return _languages; } }
+  public static string CurrentLanguage => _languages[0];
+  public static CultureInfo CurrentCulture => _culture;
+  public static IReadOnlyList<string> Languages => _languages;
 
+  public static event Action? LanguageChanged;
   public static event Action<Assembly, string>? MissingTranslation;
 
   public static IReadOnlyCollection<string> AvailableLanguages {
     get {
-      _ensureInitialized();
-
-      var languages = new HashSet<string>(
-        _fileProvider!.GetAvailableLanguages(_assemblies.Keys),
-        StringComparer.OrdinalIgnoreCase) {
-
+      var languages = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
         _defaultLanguage
       };
+
+      if (_fileProvider != null)
+        languages.UnionWith(_fileProvider.GetAvailableLanguages(_assemblies.Keys));
 
       return [.. languages.OrderBy(x => x, StringComparer.OrdinalIgnoreCase)];
     }
@@ -68,14 +67,23 @@ public static class LocalizationManager {
     if (_defaultLanguage.Length == 0)
       throw new ArgumentException("Invalid default language.", nameof(defaultLanguage));
 
+    _fileProvider = fileProvider;
+    _catalogs.Clear();
+
+    _setLanguage(languages);
+  }
+
+  public static void SetLanguage(string? languages) =>
+    _setLanguage(languages);
+
+  private static void _setLanguage(string? languages) {
     _languages = _parseLanguages(languages, _defaultLanguage);
     _culture = CultureInfo.GetCultureInfo(_languages[0]);
-    _fileProvider = fileProvider;
+
+    LanguageChanged?.Invoke();
   }
 
   public static string Get(Assembly assembly, string key) {
-    _ensureInitialized();
-
     var defaults = _tryGetOrCreateDic(assembly);
 
     foreach (string language in _languages) {
@@ -87,14 +95,10 @@ public static class LocalizationManager {
     return key;
   }
 
-  public static string Format(Assembly assembly, string key, params object?[] args) {
-    _ensureInitialized();
-    return string.Format(_culture, Get(assembly, key), args);
-  }
+  public static string Format(Assembly assembly, string key, params object?[] args) =>
+    string.Format(_culture, Get(assembly, key), args);
 
   public static string FormatPlural(Assembly assembly, string key, int count, params object?[] args) {
-    _ensureInitialized();
-
     if (!_assemblies.TryGetValue(assembly, out var defaults))
       throw new InvalidOperationException($"Assembly '{assembly.GetName().Name}' is not registered.");
 
@@ -111,8 +115,6 @@ public static class LocalizationManager {
   }
 
   public static LanguageValidationResult Validate(Assembly assembly, string language, bool userOverride = false) {
-    _ensureInitialized();
-
     if (!_assemblies.TryGetValue(assembly, out var defaults))
       throw new InvalidOperationException($"Assembly '{assembly.GetName().Name}' is not registered.");
 
@@ -162,8 +164,6 @@ public static class LocalizationManager {
   }
 
   public static IReadOnlyDictionary<string, string> ExportTranslations(string language, string? description = null) {
-    _ensureInitialized();
-
     var result = new Dictionary<string, string>(StringComparer.Ordinal);
 
     foreach (var pair in _assemblies.OrderBy(x => x.Key.GetName().Name, StringComparer.Ordinal))
@@ -175,8 +175,6 @@ public static class LocalizationManager {
   }
 
   public static string ExportTranslation(Assembly assembly, string language, string? description = null) {
-    _ensureInitialized();
-
     if (!_assemblies.TryGetValue(assembly, out var defaults))
       throw new InvalidOperationException(
         $"Assembly '{assembly.GetName().Name}' is not registered.");
@@ -298,12 +296,15 @@ public static class LocalizationManager {
   }
 
   private static LanguageCatalog _getCatalog(Assembly assembly, string language, bool user) {
+    if (_fileProvider == null)
+      return new LanguageCatalog();
+
     var key = (assembly, language, user);
 
     if (_catalogs.TryGetValue(key, out var catalog))
       return catalog;
 
-    using var stream = _fileProvider!.Open(assembly, language, user);
+    using var stream = _fileProvider.Open(assembly, language, user);
 
     catalog = stream == null
       ? new LanguageCatalog()
@@ -341,10 +342,5 @@ public static class LocalizationManager {
         culture = culture.Parent;
       }
     }
-  }
-
-  private static void _ensureInitialized() {
-    if (_fileProvider == null)
-      throw new InvalidOperationException("Localization.Initialize() must be called first.");
   }
 }

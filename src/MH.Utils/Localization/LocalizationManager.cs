@@ -77,7 +77,10 @@ public static class LocalizationManager {
     _setLanguage(languages);
 
   private static void _setLanguage(string? languages) {
-    _languages = _parseLanguages(languages, _defaultLanguage);
+    var newLanguages = _parseLanguages(languages, _defaultLanguage);
+    if (newLanguages.SequenceEqual(_languages, StringComparer.OrdinalIgnoreCase)) return;
+
+    _languages = newLanguages;
     _culture = CultureInfo.GetCultureInfo(_languages[0]);
 
     LanguageChanged?.Invoke();

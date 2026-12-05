@@ -25,6 +25,9 @@ public class MenuItem : TreeItem {
     if (!string.IsNullOrEmpty(icon)) base.Icon = icon;
     Command = command;
     CommandParameter = commandParameter;
+
+    if (command is RelayCommandBase rc)
+      rc.Bind(nameof(RelayCommandBase.Text), x => x.Text, x => OnPropertyChanged(nameof(Text)), false);
   }
 
   public void Add(ITreeItem menuItem) {

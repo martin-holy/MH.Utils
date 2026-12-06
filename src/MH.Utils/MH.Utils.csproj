@@ -31,5 +31,9 @@
 	<ItemGroup>
 		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
 	</ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Include="Languages\*.lang" WithCulture="false" LogicalName="%(Filename)%(Extension)" />
+	</ItemGroup>
 	
 </Project>

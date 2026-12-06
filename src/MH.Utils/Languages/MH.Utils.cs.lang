@@ -1,0 +1,10 @@
+﻿# Translation for MH.Utils
+# Language: en
+
+SimpleDB.err.BackingUp=Chyba při zálohování databáze.
+SimpleDB.txt.LinkingProperties=Propojování vlastností pro {0}
+SimpleDB.txt.LinkingReferences=Propojování referencí pro {0}
+SimpleDB.txt.LoadingRelations=Načítání dat pro {0}
+SimpleDB.txt.LoadingRepositories=Načítání dat pro {0}
+TreeRepository.err.EmptyItemName=Název položky je prázdný!
+TreeRepository.err.ItemNameExists={0} položka už existuje!

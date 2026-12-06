@@ -10,6 +10,7 @@ The library targets **.NET 8** and is designed to be used by application code wi
 - **In-place MP4/MOV metadata editing.** Read video dimensions, orientation, duration, and frame rate, and edit supported metadata in ISO Base Media File Format containers without re-encoding video or audio. A write plan describes the required binary changes and handles layouts that need a full rewrite.
 - **SimpleDB: a fast in-memory graph database with ORM-style repositories.** Manage objects and their relationships in memory, track changes, and persist records and relations to compact pipe-delimited CSV files. Includes repository and tree-repository patterns, reference linking, schema migration, and backups.
 - **BindingU: observable property and collection bindings.** Subscribe to property changes, collection changes, or nested property paths. Nested bindings are rebuilt when an intermediate object changes, and subscriptions can be disposed when no longer needed.
+- **LocalizationManager: assembly-scoped localization.** Register default translations, select a language with culture and default-language fallbacks, format strings and plurals, and load official or user-override catalogs through a file provider.
 - **StringRange: range-based text parsing.** Search for delimited regions within larger strings, constrain searches to existing ranges, enumerate repeated matches, and convert matched ranges to values. Useful for extracting structured information from semi-structured text without first building a full document model.
 - **MVVM command infrastructure.** Synchronous and asynchronous relay commands support command availability, parameters, cancellation, execution status, and bindable command text and icons.
 - **Tree, selection, and list models.** Reusable observable items support hierarchical data, flat visible-tree projections, multi-selection, ordering, drag/drop operations, and change notifications.
@@ -50,6 +51,12 @@ The library targets **.NET 8** and is designed to be used by application code wi
 - **`SelectionManager<T>`** — Maintains selected items, selection order, and single- or multi-selection state independently of a UI control.
 - **`Selecting<T>`** — Observable selection model that coordinates item selection, range selection, and Ctrl/Shift-style selection behavior.
 - **`ISelectable` / `IListItem` / `ITreeGroup`** — Small contracts that allow models to participate in shared selection, list, tree, and grouping behavior.
+
+### Localization
+
+- **`LocalizationManager`** — Registers default translations per assembly and resolves strings using the selected language, its parent cultures, and the default language. Supports formatted and pluralized lookups, language-change and missing-translation events, translation validation, and catalog export.
+- **`ILanguageFileProvider`** — Supplies available languages and opens official or user-override translation catalogs.
+- **`LanguageValidationResult`** — Reports missing and unknown translation keys for a language catalog.
 
 ### Text, collections, and extensions
 

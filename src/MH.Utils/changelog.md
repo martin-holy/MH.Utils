@@ -11,6 +11,7 @@
 	- [N] TiffEntryDataExtensions: GetUInt
 	- [B] ExifMetadata: UpdateDimensions
 	- [N] Localization manager with plural support and multiple translation fallback
+	- [U] MenuItem: Binding Text to RelayCommand.Text
 
 5.2.0:
 	- [N] RemoveMetadataOptions enum

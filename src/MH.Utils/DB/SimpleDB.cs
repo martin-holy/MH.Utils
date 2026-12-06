@@ -1,17 +1,48 @@
 ﻿using MH.Utils.BaseClasses;
 using MH.Utils.DB.DataSources;
 using MH.Utils.Extensions;
+using MH.Utils.Localization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 
 namespace MH.Utils.DB;
 
 public class SimpleDB : ObservableObject {
+  internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
+    private const string _prefix = "SimpleDB.";
+    public const string TxtLoadingRepositories = _prefix + "txt.LoadingRepositories";
+    public const string TxtLoadingRelations = _prefix + "txt.LoadingRelations";
+    public const string TxtLinkingReferences = _prefix + "txt.LinkingReferences";
+    public const string TxtLinkingProperties = _prefix + "txt.LinkingProperties";
+    public const string ErrBackingUp = _prefix + "err.BackingUp";
+
+    static _loc() {
+      LocalizationManager.Register(_assembly, [
+        (TxtLoadingRepositories, "Loading data for {0}"),
+        (TxtLoadingRelations, "Loading data for {0}"),
+        (TxtLinkingReferences, "Linking references for {0}"),
+        (TxtLinkingProperties, "Linking properties for {0}"),
+        (ErrBackingUp, "Error while backing up database.")
+      ]);
+    }
+
+    public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
+  }
+
   private readonly List<ICsvRepositoryDataSource> _repositories = [];
   private readonly List<ICsvRelationDataSource> _relations = [];
   private readonly string _isSequencesFilePath;
@@ -70,13 +101,13 @@ public class SimpleDB : ObservableObject {
 
   public void LoadAll(IProgress<string> progress) {
     foreach (var ds in _repositories) {
-      progress?.Report($"Loading data for {ds.Name}");
+      progress?.Report(_loc.Format(_loc.TxtLoadingRepositories, ds.Name));
       ds.Load();
       ds.LoadProps();
     }
 
     foreach (var rds in _relations) {
-      progress?.Report($"Loading data for {rds.Name}");
+      progress?.Report(_loc.Format(_loc.TxtLoadingRelations, rds.Name));
       rds.Load();
       rds.LoadProps();
     }
@@ -84,7 +115,7 @@ public class SimpleDB : ObservableObject {
 
   public void LinkReferences(IProgress<string> progress) {
     foreach (var ds in _repositories) {
-      progress?.Report($"Linking references for {ds.Name}");
+      progress?.Report(_loc.Format(_loc.TxtLinkingReferences, ds.Name));
       try {
         ds.LinkReferences();
       }
@@ -105,7 +136,7 @@ public class SimpleDB : ObservableObject {
   private static void _linkProps(IProgress<string> progress, ICsvDataSource ds) {
     if (!ds.HaveProps()) return;
 
-    progress?.Report($"Linking properties for {ds.Name}");
+    progress?.Report(_loc.Format(_loc.TxtLinkingProperties, ds.Name));
     try {
       ds.LinkProps();
     }
@@ -185,7 +216,7 @@ public class SimpleDB : ObservableObject {
         _ = zip.CreateEntryFromFile(file, file);
     }
     catch (Exception ex) {
-      Log.Error(ex, "Error while backing up database.");
+      Log.Error(ex, _loc.Get(_loc.ErrBackingUp));
     }
   }
 

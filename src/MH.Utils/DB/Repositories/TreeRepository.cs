@@ -19,30 +19,30 @@ public interface ITreeRepository<T> : IRepository<T> where T : class, ITreeItem 
   public string? ValidateNewItemName(ITreeItem parent, string? name);
 }
 
-public class TreeRepository<T> : Repository<T>, ITreeRepository<T> where T : class, ITreeItem {
-  internal static class _loc {
-    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+internal static class TreeRepositoryLoc {
+  private static readonly Assembly _assembly = typeof(TreeRepositoryLoc).Assembly;
 
-    private const string _prefix = "TreeRepository.";
-    public const string ErrEmptyItemName = _prefix + "err.EmptyItemName";
-    public const string ErrItemNameExists = _prefix + "err.ItemNameExists";
+  private const string _prefix = "TreeRepository.";
+  public const string ErrEmptyItemName = _prefix + "err.EmptyItemName";
+  public const string ErrItemNameExists = _prefix + "err.ItemNameExists";
 
-    static _loc() {
-      LocalizationManager.Register(_assembly, [
-        (ErrEmptyItemName, "The name is empty!"),
-        (ErrItemNameExists, "{0} item already exists!")
-      ]);
-    }
-
-    public static void Register() { }
-
-    public static string Get(string key) =>
-      LocalizationManager.Get(_assembly, key);
-
-    public static string Format(string key, params object?[] args) =>
-      LocalizationManager.Format(_assembly, key, args);
+  static TreeRepositoryLoc() {
+    LocalizationManager.Register(_assembly, [
+      (ErrEmptyItemName, "The name is empty!"),
+      (ErrItemNameExists, "{0} item already exists!")
+    ]);
   }
 
+  public static void Register() { }
+
+  public static string Get(string key) =>
+    LocalizationManager.Get(_assembly, key);
+
+  public static string Format(string key, params object?[] args) =>
+    LocalizationManager.Format(_assembly, key, args);
+}
+
+public class TreeRepository<T> : Repository<T>, ITreeRepository<T> where T : class, ITreeItem {
   public event EventHandler<T>? ItemRenamedEvent;
   public event EventHandler<T>? ItemMovedEvent;
 
@@ -74,9 +74,9 @@ public class TreeRepository<T> : Repository<T>, ITreeRepository<T> where T : cla
 
   public virtual string? ValidateNewItemName(ITreeItem parent, string? name) =>
     string.IsNullOrEmpty(name)
-      ? _loc.Get(_loc.ErrEmptyItemName)
+      ? TreeRepositoryLoc.Get(TreeRepositoryLoc.ErrEmptyItemName)
       : All.Any(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-        ? _loc.Format(_loc.ErrItemNameExists, name)
+        ? TreeRepositoryLoc.Format(TreeRepositoryLoc.ErrItemNameExists, name)
         : null;
 
   public virtual void ItemMove(ITreeItem item, ITreeItem dest, bool aboveDest) {

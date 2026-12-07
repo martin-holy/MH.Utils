@@ -1,4 +1,4 @@
-5.3.0(not released):
+5.3.0:
 	- [N] VideoMetadata: Read and write Keywords, People, Comment, Rating and GeoNameId from/to MP4 and MOV
 	- [U] XmpMetadata: SetKeywords, set LastKeywordXMP and LastKeywordIPTC only if exists
 	- [N] BinaryInPlaceWriter

@@ -1,3 +1,6 @@
+5.4.0(not released):
+ - [U] DbTrackable: setting ArePropsModified to true also calls IsModified
+
 5.3.0:
 	- [N] VideoMetadata: Read and write Keywords, People, Comment, Rating and GeoNameId from/to MP4 and MOV
 	- [U] XmpMetadata: SetKeywords, set LastKeywordXMP and LastKeywordIPTC only if exists

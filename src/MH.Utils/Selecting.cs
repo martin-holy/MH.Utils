@@ -34,12 +34,15 @@ public class Selecting<T> : ObservableObject where T : class, ISelectable {
     return false;
   }
 
-  public bool Set(IEnumerable<T> items, bool value) {
+  public bool Set(IEnumerable<T> items, bool value, bool raiseChanged = false) {
     var change = false;
 
     foreach (var item in items)
       if (Set(item, value))
         change = true;
+
+    if (raiseChanged && change)
+      _raiseItemsChanged();
 
     return change;
   }

@@ -1,5 +1,6 @@
 5.4.0(not released):
  - [U] DbTrackable: setting ArePropsModified to true also calls IsModified
+ - [U] Selecting: Set - optional raiseChanged param
 
 5.3.0:
 	- [N] VideoMetadata: Read and write Keywords, People, Comment, Rating and GeoNameId from/to MP4 and MOV
